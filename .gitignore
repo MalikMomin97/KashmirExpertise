@@ -11,3 +11,6 @@ TestResults/
 dist/*.exe
 dist/*.zip
 publish/
+
+# Velopack release output (uploaded to GitHub Releases)
+releases/

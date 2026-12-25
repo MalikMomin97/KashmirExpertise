@@ -47,11 +47,18 @@ public partial class MainViewModel : ObservableObject
         set => _settings.Set("UiSidebarCollapsed", value ? "true" : "false");
     }
 
+    /// <summary>Drives the "new version ready" banner.</summary>
+    public AppUpdater Updater { get; }
+
+    [RelayCommand] private void RestartToUpdate() => Updater.RestartToUpdate();
+    [RelayCommand] private void UpdateLater() => Updater.BannerDismissed = true;
+
     public MainViewModel(IServiceProvider sp, MasterDataService master, SettingsService settings, ClosingService closing,
         QueryService query, PostingService posting, IClock clock, Db db)
     {
         _master = master; _settings = settings; _closing = closing; _query = query; _posting = posting; _clock = clock;
         DbPath = db.DbPath;
+        Updater = sp.GetRequiredService<AppUpdater>();
         var sales = sp.GetRequiredService<SalesViewModel>();
         var moneyOut = sp.GetRequiredService<MoneyOutViewModel>();
         var creditors = sp.GetRequiredService<CreditorsViewModel>();

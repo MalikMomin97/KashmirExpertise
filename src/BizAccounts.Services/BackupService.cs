@@ -62,6 +62,15 @@ public class BackupService(Db db, IClock clock, SettingsService settings)
         return file;
     }
 
+    /// <summary>Taken just before an app update is applied; the last five are kept.</summary>
+    public string PreUpdateBackup()
+    {
+        var file = CreateBackup(BackupFolder, "preupdate");
+        foreach (var old in Directory.GetFiles(BackupFolder, "preupdate_business_*.db").OrderByDescending(f => f).Skip(5))
+            TryDelete(old);
+        return file;
+    }
+
     /// <summary>Morning backups to keep (one per day).</summary>
     public const int DailyBackupsKept = 30;
 

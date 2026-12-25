@@ -63,6 +63,13 @@ public class SettingsService(Db db)
         set => Set("DailyBackupEnabled", value ? "true" : "false");
     }
 
+    /// <summary>Look for a new version on GitHub when the app opens (installed copies only). On unless turned off.</summary>
+    public bool AutoUpdateCheck
+    {
+        get => Get("AutoUpdateCheck") != "false";
+        set => Set("AutoUpdateCheck", value ? "true" : "false");
+    }
+
     public string? ExternalBackupFolder
     {
         get => Get("ExternalBackupFolder");

@@ -10,23 +10,27 @@ Keep `KashmirExpertise.Mcp.exe` in the same folder as `KashmirExpertise.exe`. It
 
 ## Set it up on a new PC (e.g. a friend's)
 
-1. **Unpack.** Right-click the zip → Properties → tick **Unblock** → OK. Extract everything into one folder,
-   e.g. `C:\KashmirExpertise`. All the files must stay together.
-2. **Open the app once.** Double-click `KashmirExpertise.exe` (if Windows says "protected your PC": More info →
-   Run anyway). Enter the business name and opening balances in Settings. This creates the books.
+1. **Install the app.** Download `KashmirExpertise-Setup.exe` from the
+   [releases page](https://github.com/MalikMomin97/KashmirExpertise/releases/latest) and run it (if Windows says
+   "protected your PC": More info → Run anyway). It installs to `%LOCALAPPDATA%\KashmirExpertise.App`, with
+   `KashmirExpertise.Mcp.exe` in its `current` folder, and keeps itself up to date.
+2. **Open the app once.** Enter the business name and opening balances in Settings. This creates the books.
 3. **Install your AI agent** (one of these), with your own account:
    - **OpenCode:** install Node.js (LTS) from nodejs.org, then in Command Prompt: `npm install -g opencode-ai`,
      then `opencode auth login` to choose an AI provider.
    - **Claude Code:** in PowerShell: `irm https://claude.ai/install.ps1 | iex`, then run `claude` once to sign in.
-4. **Connect it.** OpenCode: double-click **`Connect-OpenCode.cmd`** in the same folder. It finds
+4. **Connect it.** OpenCode: in the app, **Settings → About → Connect OpenCode** (it runs `Connect-OpenCode.cmd`,
+   which ships next to the app). It finds
    `KashmirExpertise.Mcp.exe` by itself and adds it to OpenCode's settings, keeping (and backing up) the existing
    ones. At the end it should list **kashmir … connected**. Claude Code: run the `claude mcp add` command under
    "Doing it by hand" below.
 5. **Use it.** Open Command Prompt, type `opencode` (or `claude`) and write e.g. `add 200 in sales today, paid cash`.
 
-If you move the folder later, connect it again.
+The installed path stays the same across updates, so the connection keeps working. If you use a portable copy
+instead and move its folder, connect it again. Updates can't replace `KashmirExpertise.Mcp.exe` while the agent is
+running it: the app asks you to close the agent first, and doesn't apply a waiting update at start while it runs.
 
-The zip for friends (`dist\KashmirExpertise-1.4.0.zip`) is OpenCode-only and carries the plain-text `OpenCode Setup Guide.txt` instead of this file.
+The installer for friends is OpenCode-only and carries the plain-text `OpenCode Setup Guide.txt` instead of this file.
 
 ### Doing it by hand
 

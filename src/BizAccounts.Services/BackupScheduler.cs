@@ -84,12 +84,34 @@ public static class BackupScheduler
 
     public static bool IsRegistered(string taskName = DefaultTaskName) => Exec("/Query", "/TN", taskName) == 0;
 
+    /// <summary>The exe the task starts, or null when there is no task.</summary>
+    public static string? RegisteredExe(string taskName = DefaultTaskName)
+    {
+        if (Exec(out var xml, "/Query", "/TN", taskName, "/XML") != 0) return null;
+        var m = System.Text.RegularExpressions.Regex.Match(xml, "<Command>(.*?)</Command>", System.Text.RegularExpressions.RegexOptions.Singleline);
+        return m.Success ? System.Net.WebUtility.HtmlDecode(m.Groups[1].Value.Trim()) : null;
+    }
+
+    /// <summary>Removes the task only if it starts an exe inside <paramref name="folder"/>, so uninstalling one copy
+    /// of the app never switches off the morning backup of another copy.</summary>
+    public static bool UnregisterIfInside(string folder, string taskName = DefaultTaskName)
+    {
+        var exe = RegisteredExe(taskName);
+        if (exe == null) return false;
+        var root = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
+        if (!Path.GetFullPath(exe).StartsWith(root, StringComparison.OrdinalIgnoreCase)) return false;
+        Run("/Delete", "/TN", taskName, "/F");
+        return true;
+    }
+
     private static void Run(params string[] args)
     {
         if (Exec(args) != 0) throw new BusinessRuleException("Windows could not set up the morning backup task.");
     }
 
-    private static int Exec(params string[] args)
+    private static int Exec(params string[] args) => Exec(out _, args);
+
+    private static int Exec(out string output, params string[] args)
     {
         var psi = new ProcessStartInfo("schtasks.exe")
         {
@@ -97,7 +119,7 @@ public static class BackupScheduler
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
         using var p = Process.Start(psi)!;
-        p.StandardOutput.ReadToEnd();
+        output = p.StandardOutput.ReadToEnd();
         p.StandardError.ReadToEnd();
         p.WaitForExit(30_000);
         return p.HasExited ? p.ExitCode : -1;

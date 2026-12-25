@@ -12,8 +12,39 @@ namespace BizAccounts.App.ViewModels;
 
 /// <summary>Business profile, accounts, payment methods, categories, policies, backup &amp; restore.</summary>
 public partial class SettingsViewModel(MasterDataService master, SettingsService settings, BackupService backup,
-    BalanceService balances, QueryService query, Db db, IClock clock) : ViewModelBase
+    BalanceService balances, QueryService query, Db db, IClock clock, AppUpdater updater) : ViewModelBase
 {
+    public AppUpdater Updater => updater;
+    [ObservableProperty] public partial bool AutoUpdate { get; set; }
+    private bool _loadingAutoUpdate;
+
+    partial void OnAutoUpdateChanged(bool value)
+    {
+        if (_loadingAutoUpdate) return;
+        Try(() => settings.AutoUpdateCheck = value);
+        Notify(value ? "The app will check for updates when it opens." : "Automatic update checks are off.");
+    }
+
+    [RelayCommand]
+    private Task CheckUpdates() => updater.CheckAsync(quiet: false);
+
+    [RelayCommand]
+    private void OpenReleases() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(AppUpdater.ReleasesUrl) { UseShellExecute = true });
+
+    /// <summary>Runs Connect-OpenCode.cmd, which ships next to the exe, in its own window.</summary>
+    [RelayCommand]
+    private void ConnectOpenCode()
+    {
+        var script = System.IO.Path.Combine(AppContext.BaseDirectory, "Connect-OpenCode.cmd");
+        if (!System.IO.File.Exists(script))
+        {
+            Dialogs.Info("Connect-OpenCode.cmd was not found next to the app. It comes with the installed app and in the zip on the releases page.");
+            return;
+        }
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(script)
+            { UseShellExecute = true, WorkingDirectory = AppContext.BaseDirectory });
+    }
+
     public AccountType[] AccountTypes { get; } = Enum.GetValues<AccountType>();
     public CategoryKind[] CategoryKinds { get; } = Enum.GetValues<CategoryKind>();
     public Treatment[] Treatments { get; } = Enum.GetValues<Treatment>();
@@ -92,6 +123,9 @@ public partial class SettingsViewModel(MasterDataService master, SettingsService
         BackdateDays = settings.BackdateWarnDays.ToString();
         AutoBackup = settings.AutoBackupOnExit;
         DailyBackup = settings.DailyBackupEnabled;
+        _loadingAutoUpdate = true;
+        AutoUpdate = settings.AutoUpdateCheck;
+        _loadingAutoUpdate = false;
         UpdateDailyStatus();
         Retention = settings.BackupRetention.ToString();
         ExternalFolder = settings.ExternalBackupFolder;

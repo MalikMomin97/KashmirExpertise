@@ -16,6 +16,8 @@ dotnet publish src/BizAccounts.App -c Release -r win-x64 --self-contained -o pub
 
 Data location: `%LOCALAPPDATA%\KashmirExpertise\Data\business.db` (an older `%LOCALAPPDATA%\BizAccounts` folder is renamed to this on first start). Backups are written to `%LOCALAPPDATA%\KashmirExpertise\Backups`: a morning backup every day at 6:00 (kept 30 days, through a Windows scheduled task, caught up when the app opens if missed), one on exit, and manual ones. Settings → Backup & restore also has **Delete all data**, which asks twice and keeps a safety backup.
 
+**Install and updates:** friends install `KashmirExpertise-Setup.exe` from the [releases page](https://github.com/MalikMomin97/KashmirExpertise/releases/latest). The installed app checks for new releases when it opens, downloads them in the background and offers *Restart to update* (Settings → About to check by hand or switch it off). To publish a version: `.\release.ps1 -Version 1.6.1 -Publish -Notes notes.md`.
+
 **AI agents:** `KashmirExpertise.Mcp.exe` lets Claude Code, OpenCode or any MCP client run the books in plain words ("add 200 in sales today, paid cash"). Setup and examples: [docs/AI-Agents.md](docs/AI-Agents.md).
 To use a separate data folder (for testing, or a second business), set the environment variable `BIZACCOUNTS_HOME` to that folder.
 

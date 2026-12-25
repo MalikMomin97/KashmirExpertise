@@ -16,6 +16,8 @@ public partial class App : Application
     public static IServiceProvider Services { get; private set; } = null!;
     /// <summary>True when BIZACCOUNTS_HOME points the app at another folder (tests, a second business).</summary>
     public static bool UsesCustomFolder { get; private set; }
+    /// <summary>Old and new versions use the same name, so they exclude each other.</summary>
+    public const string SingleInstanceName = @"Local\BizAccounts.SingleInstance";
     private Mutex? _single;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -32,7 +34,7 @@ public partial class App : Application
         }
 
         // Single computer / single active user (A-05): prevent two copies writing the same file.
-        _single = new Mutex(true, @"Local\BizAccounts.SingleInstance", out var first);
+        _single = new Mutex(true, SingleInstanceName, out var first);
         if (!first)
         {
             MessageBox.Show($"{AppInfo.Name} is already running.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
@@ -81,6 +83,23 @@ public partial class App : Application
 
         // A test or second-business folder (BIZACCOUNTS_HOME) never changes the Windows task, which backs up the default books.
         if (custom == null) _ = Task.Run(KeepMorningBackupReady);
+
+        // Updates: installed copies only, and never for a test folder unless a test release feed is set.
+        var updater = Services.GetRequiredService<AppUpdater>();
+        if (updater.IsInstalled && (custom == null || updater.UsesTestFeed))
+        {
+            // First check a few seconds after opening, then every 6 hours while the app stays open.
+            var next = DateTime.UtcNow.AddSeconds(5);
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Interval = TimeSpan.FromMinutes(1);
+                if (DateTime.UtcNow < next) return;
+                next = DateTime.UtcNow.AddHours(6);
+                if (Services.GetRequiredService<SettingsService>().AutoUpdateCheck) _ = updater.CheckAsync(quiet: true);
+            };
+            timer.Start();
+        }
     }
 
     /// <summary>Keeps the scheduled task pointing at this exe, and makes today's backup now if the morning one was missed.</summary>
@@ -139,6 +158,7 @@ public partial class App : Application
         s.AddSingleton<DashboardService>();
         s.AddSingleton<ReportService>();
         s.AddSingleton<BackupService>();
+        s.AddSingleton<AppUpdater>();
 
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<DashboardViewModel>();

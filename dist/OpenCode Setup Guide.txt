@@ -5,25 +5,27 @@ With this setup you can keep your accounts by typing in plain words in OpenCode,
 for example "add 200 in sales today, paid cash". OpenCode passes it to
 KashmirExpertise, which checks it like the app's Save button and saves it in your books.
 
-FILES IN THIS ZIP
-  KashmirExpertise.exe               The accounting app
+WHAT GETS INSTALLED
+  KashmirExpertise                   The accounting app (desktop and Start menu shortcut)
   KashmirExpertise.Mcp.exe           Lets OpenCode work with your books (runs by itself in the background)
-  Connect-OpenCode.cmd               Double-click once to connect OpenCode
-  OpenCode Setup Guide.txt           This guide
+  Connect OpenCode                   A button in the app (Settings > About) that connects OpenCode
   KashmirExpertise-User-Manual.pdf   How to use the app itself
 
-Keep all these files together in one folder.
+The app keeps itself up to date (see UPDATES below).
 
 
-STEP 1. UNPACK
-  - Right-click the zip > Properties > tick "Unblock" > OK.
-  - Extract everything into a new folder, for example  C:\KashmirExpertise
+STEP 1. INSTALL THE APP
+  - Download  KashmirExpertise-Setup.exe  from
+        https://github.com/MalikMomin97/KashmirExpertise/releases/latest
+  - Double-click it. If Windows says "Windows protected your PC": click "More info" > "Run anyway".
+    (This happens only for the installer, because the app is not signed by a paid certificate.)
+  - The app opens by itself. Next time, use the KashmirExpertise shortcut on the desktop.
 
-STEP 2. OPEN THE APP ONCE
-  - Double-click KashmirExpertise.exe
-    If Windows says "Windows protected your PC": click "More info" > "Run anyway".
+  Already used an older KashmirExpertise.exe from a zip? Close it, install as above, and
+  delete the old exe. Your books are kept: they are stored separately and the new app finds them.
+
+STEP 2. SET UP YOUR BUSINESS
   - Go to Settings and enter your business name and the opening balances of your cash and bank.
-  - You can keep the app open or close it.
 
 STEP 3. INSTALL OPENCODE (skip if you already have it)
   - Install Node.js (the LTS version) from  https://nodejs.org
@@ -33,11 +35,12 @@ STEP 3. INSTALL OPENCODE (skip if you already have it)
         opencode auth login
 
 STEP 4. CONNECT OPENCODE TO KASHMIREXPERTISE
-  - Double-click  Connect-OpenCode.cmd  (in the same folder as the app).
+  - In the app: Settings > About > click  Connect OpenCode.  A black window opens.
   - It adds KashmirExpertise to OpenCode's settings. Settings you already have are kept,
     and a backup copy of them is saved first.
-  - At the end you should see:   kashmir  connected
-  - If you ever move the folder, double-click Connect-OpenCode.cmd again.
+  - At the end you should see:   kashmir  connected      Press any key to close the window.
+  - Close and reopen OpenCode if it was open.
+  - You only do this once. Updates keep the connection working.
 
 STEP 5. CHOOSE A WORKING MODEL
   - In Command Prompt type   opencode   then type   /models   and pick a model from your provider.
@@ -70,12 +73,24 @@ STEP 6. USE IT
     within about 2 seconds.
 
 
+UPDATES
+  - When a new version is out, the app downloads it by itself while you work, and shows:
+        Version x.y.z is ready.   [Later]  [Restart to update]
+    Click Restart to update (save any entry you are typing first), or click Later and it is
+    installed the next time you open the app. It takes a few seconds.
+  - Your books are backed up just before every update, and an update never changes them.
+  - If OpenCode is open, the app asks you to close OpenCode first (type /exit), because
+    Windows can't replace files that are in use.
+  - To check by hand, or to switch automatic checks off: Settings > About > Updates.
+  - The internet is used only for this update check. Your books never leave the PC.
+
+
 IF SOMETHING GOES WRONG
   "kashmir failed" (in step 4, or in  opencode mcp list)
-      The files are blocked or were moved apart. Redo step 1, then double-click Connect-OpenCode.cmd again.
+      Open the app, Settings > About > Connect OpenCode again.
 
   "the books cannot be opened safely"
-      Open KashmirExpertise.exe once; it repairs or restores the books.
+      Open the KashmirExpertise app once; it repairs or restores the books.
 
   OpenCode gives an error even for "hi"
       The model or provider is not set up. Redo "opencode auth login" and pick a model with /models.
@@ -91,6 +106,8 @@ IF SOMETHING GOES WRONG
 
 GOOD TO KNOW
   - Your books stay on this PC, in  %LOCALAPPDATA%\KashmirExpertise
+    (the app itself is installed in  %LOCALAPPDATA%\KashmirExpertise.App ; uninstalling it from
+    Windows Settings > Apps removes the app but keeps your books and backups)
     They are backed up every morning at 6:00 and when the app closes (Settings > Backup & restore).
   - What you type in OpenCode, and the amounts and names in its answers, are sent to the
     AI provider you chose in OpenCode.

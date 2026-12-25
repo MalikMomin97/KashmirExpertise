@@ -585,4 +585,32 @@ public class AcceptanceTests
         finally { BackupScheduler.Unregister(name); }
         Assert.False(BackupScheduler.IsRegistered(name));
     }
+
+    /// <summary>Uninstalling one copy of the app removes its own morning task but never another copy's.</summary>
+    [Fact]
+    public void Uninstall_removes_only_its_own_morning_task()
+    {
+        if (Environment.GetEnvironmentVariable("KE_TASK_TEST") != "1") return;
+        const string name = "KashmirExpertise Daily Backup (uninstall test)";
+        try
+        {
+            BackupScheduler.Register(@"C:\Windows\System32\notepad.exe", name);
+            Assert.Equal(@"C:\Windows\System32\notepad.exe", BackupScheduler.RegisteredExe(name));
+            Assert.False(BackupScheduler.UnregisterIfInside(@"C:\Windows\System", name));   // a different folder (prefix only)
+            Assert.True(BackupScheduler.IsRegistered(name));
+            Assert.True(BackupScheduler.UnregisterIfInside(@"C:\Windows\System32", name));
+            Assert.False(BackupScheduler.IsRegistered(name));
+            Assert.Null(BackupScheduler.RegisteredExe(name));
+        }
+        finally { BackupScheduler.Unregister(name); }
+    }
+
+    [Fact]
+    public void Pre_update_backups_keep_the_last_five()
+    {
+        using var h = new TestHost();
+        for (int i = 0; i < 7; i++) h.Backup.PreUpdateBackup();
+        Assert.Equal(5, Directory.GetFiles(h.Backup.BackupFolder, "preupdate_business_*.db").Length);
+        Assert.Null(BackupService.Validate(Directory.GetFiles(h.Backup.BackupFolder, "preupdate_business_*.db")[0]));
+    }
 }

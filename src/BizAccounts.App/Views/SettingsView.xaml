@@ -1,7 +1,8 @@
 <UserControl x:Class="BizAccounts.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="clr-namespace:BizAccounts.Domain;assembly=BizAccounts.Domain">
+             xmlns:d="clr-namespace:BizAccounts.Domain;assembly=BizAccounts.Domain"
+             xmlns:c="clr-namespace:BizAccounts.App.Infrastructure">
     <DockPanel Margin="24,18,24,20">
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Style="{StaticResource Status}"/>
         <TabControl>
@@ -234,12 +235,34 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" FontSize="13">
                         <Run Text="Owner: "/><Run Text="{x:Static d:AppInfo.Owner}" FontWeight="SemiBold"/>
                     </TextBlock>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" FontSize="13">
+                        <Run Text="Version "/><Run Text="{Binding Updater.Version, Mode=OneWay}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                    <Separator Margin="0,18"/>
+                    <TextBlock Style="{StaticResource H2}" Text="Updates" Margin="0"/>
+                    <CheckBox Content="Check for updates automatically when the app opens" IsChecked="{Binding AutoUpdate}" Margin="0,8,0,0"
+                              IsEnabled="{Binding Updater.IsInstalled}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Check now" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding Updater.IsInstalled}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource Primary}" Content="Restart to update" Command="{Binding DataContext.RestartToUpdateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Visibility="{Binding Updater.ReadyVersion, Converter={StaticResource NullVis}}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource Ghost}" Content="Releases page" Command="{Binding OpenReleasesCommand}" ToolTip="{x:Static c:AppUpdater.ReleasesUrl}"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding Updater.Status}"
+                               Visibility="{Binding Updater.Status, Converter={StaticResource NullVis}}" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap"
+                               Text="New versions download in the background. Your books are backed up before an update and are never changed by it."/>
+                    <Separator Margin="0,18"/>
+                    <TextBlock Style="{StaticResource H2}" Text="AI agents (OpenCode)" Margin="0"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" TextWrapping="Wrap"
+                               Text="Lets OpenCode add entries and answer questions about your books. Install OpenCode first, then click Connect. Close and reopen OpenCode afterwards."/>
+                    <Button Content="Connect OpenCode" Command="{Binding ConnectOpenCodeCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                     <Separator Margin="0,18"/>
                     <TextBlock Style="{StaticResource H2}" Text="Keyboard" Margin="0"/>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Press F1 anywhere to see all shortcuts. Ctrl+K searches, Ctrl+N starts a sale, Ctrl+B hides the menu names."/>
                     <Separator Margin="0,18"/>
                     <TextBlock Style="{StaticResource H2}" Text="Works offline" Margin="0"/>
-                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Your books stay on this computer. No account, no internet needed."/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Your books stay on this computer. No account needed. The internet is used only to check for app updates, and only if that is turned on."/>
                     <Separator Margin="0,18"/>
                     <TextBlock Style="{StaticResource H2}" Text="Credits" Margin="0"/>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Text is set in Inter by Rasmus Andersson and the Inter Project Authors, used under the SIL Open Font License 1.1. The licence is included in the app."/>
