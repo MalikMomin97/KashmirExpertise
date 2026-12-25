@@ -73,7 +73,9 @@ function ByName($name, $type, $from = $root) {
 function TypeIn($e, $text) { $e.SetFocus(); Wait 150; Ring $e; $v = $e.GetCurrentPattern($VP); if ($speed -ge 0.5) { for ($i = 1; $i -le $text.Length; $i++) { $v.SetValue($text.Substring(0, $i)); Wait 55 } } else { $v.SetValue($text) }; Wait 500 }
 function Pick($e, $item) {
   $e.SetFocus(); Ring $e; $x = $e.GetCurrentPattern($XP); $x.Expand(); Wait 900
-  $i = ByName $item $CT::ListItem $e; if (-not $i) { $x.Collapse(); throw "option '$item' not found" }
+  $i = ByName $item $CT::ListItem $e
+  if (-not $i) { foreach ($w in (Others)) { $i = ByName $item $CT::ListItem $w; if ($i) { break } } }   # grouped lists live in the popup window
+  if (-not $i) { $x.Collapse(); throw "option '$item' not found" }
   $i.GetCurrentPattern($SP).Select(); Wait 400; $x.Collapse(); Wait 500
 }
 function Find($name, $type) { for ($q = 0; $q -lt 12; $q++) { $f = ByName $name $type; if ($f) { return $f }; Start-Sleep -Milliseconds 300 }; throw "'$name' not found" }
