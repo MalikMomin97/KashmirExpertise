@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Builds KashmirExpertise and packages it for automatic updates (Velopack).
 
@@ -60,7 +60,7 @@ try {
     }
 
     Step 'Package (Velopack)'
-    $pack = @('pack', '-u', $PackId, '-v', $Version, '-p', $stage, '-e', 'KashmirExpertise.exe', '-o', $Out,
+    $pack = @('pack', '-u', $PackId, '-v', $Version, '-p', $stage, '-e', 'KashmirExpertise.exe', '-o', $Out, '-r', 'win-x64',
         '--packTitle', $Title, '--packAuthors', 'Faizan', '-i', 'src/BizAccounts.App/Assets/app.ico')
     if ($Notes) { $pack += @('--releaseNotes', $Notes) }
     dotnet vpk @pack; Check 'vpk pack'
