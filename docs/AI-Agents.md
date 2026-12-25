@@ -84,6 +84,7 @@ To try it on practice data first, add an environment setting `BIZACCOUNTS_HOME` 
 | void EXP-000017, entered twice / delete SAL-000040 | Void keeps it on record; delete erases it |
 | what did we sell this month? what do we owe suppliers? | Totals and balances |
 | run the expenses by category report for November and save it as CSV on the desktop | Report + CSV file |
+| make a PDF of last month's income & expense summary on the desktop | Report + PDF file |
 | close today, counted cash is 4,250 | Daily closing (asks for a note if cash differs) |
 | add a PhonePe payment method going to the bank account | Setup change |
 | make a backup to E:\ | Verified backup |

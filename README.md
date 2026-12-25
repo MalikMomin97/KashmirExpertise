@@ -58,7 +58,7 @@ To use a separate data folder (for testing, or a second business), set the envir
 | Dashboard with balances, creditors and 14-day trend (FR-090–094) | Done |
 | Special register: memo, items, loans/advances with party balances (FR-121–123) | Done |
 | Accounting period vs transaction date (FR-130–131) | Done |
-| 14 reports, CSV export, print (or PDF via "Microsoft Print to PDF") | Done |
+| 15 reports grouped by area, with key figures, period presets, Download PDF (letterhead, page numbers), print and CSV export | Done |
 | Manual/automatic backup with verification, retention, external copy; restore with safety backup; corruption detection (NFR-011–015) | Done |
 
 ### Not yet done / open questions from SRS §15 / §16.10

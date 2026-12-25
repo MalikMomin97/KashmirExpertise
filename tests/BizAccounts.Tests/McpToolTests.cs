@@ -196,6 +196,11 @@ public class McpToolTests : IDisposable
         var rep = J(read.RunReport("Daily Sales Report", from: "2026-10-01", save_csv_to: csv));
         Assert.True(rep.GetProperty("row_count").GetInt32() > 0);
         Assert.True(File.Exists(csv));
+        Assert.Equal("Net sales", rep.GetProperty("summary")[0].GetProperty("Label").GetString());
+        var pdf = Path.Combine(h.Folder, "out", "income");                     // ".pdf" is added
+        var inc = J(read.RunReport("IncomeExpenseSummary", from: "2026-10-01", save_pdf_to: pdf));
+        Assert.EndsWith(".pdf", inc.GetProperty("saved_pdf").GetString());
+        Assert.StartsWith("%PDF-", File.ReadAllText(pdf + ".pdf")[..5]);
         Assert.Equal("rejected", Status(read.RunReport("AccountLedger")));     // needs an account
         Assert.Contains("Cash", J(read.GetSetup()).GetProperty("payment_methods").ToString());
     }

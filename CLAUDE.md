@@ -89,7 +89,7 @@ Savings, contra and drawings must stay out of operating expenses, and paying a s
 - `docs/tour/tour.ps1` drives the app through UI Automation by button, field and tab names. Renaming those breaks the tour.
 - Check layouts at the 1000×600 minimum window size. Save must stay reachable.
 - Entry forms derive from `EntryFormBase` and implement `BuildDraft()` and `LoadForEdit()`; it supplies Save / Save & New / Clear / Cancel edit and fills in the shared fields.
-- Reports return a UI-independent `ReportTable`, which the grid, CSV export and printing all use.
+- Reports return a UI-independent `ReportTable` (title, group, description, letterhead, key figures `Summary`, `HighlightRows`, totals, notes), which the grid, CSV export, printing, `ReportPdf` and MCP `run_report` all use. A new `ReportKind` needs a `ReportService.Catalogue` entry (group and one-line description) and its key figures. `ReportPdf` (Services) writes the PDF with PDFsharp-MigraDoc pinned to **6.2.4**, the last MIT version; 6.3+ is AGPL with a runtime licence check, so don't upgrade it. It embeds Inter (which has ₹) from the App's font files.
 
 ## Tests
 

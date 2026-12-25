@@ -165,7 +165,7 @@ try {
   $section = '9. Reports'
   Go 'Reports'; Say 'Choose a report. It appears straight away.' 2500
   Pick (Find 'Report' $CT::ComboBox) 'Income & Expense Summary'; Say 'This one shows profit or loss. Here it is a loss of 2,500, because more was bought than sold.' 5000; Snap '9'
-  Say 'Use Print / PDF to print it, or Export CSV to open it in Excel.' 4000
+  Say 'Use Download PDF to save it as a PDF, Print for paper, or Export CSV to open it in Excel.' 4000
 
   $section = '10. Dashboard'
   Go 'Dashboard'; Say 'Everything at a glance: the result, your money, what you owe and who owes you.' 5000; Snap '10'

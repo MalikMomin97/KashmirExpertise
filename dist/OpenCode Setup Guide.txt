@@ -63,6 +63,7 @@ STEP 6. USE IT
       void EXP-000017, it was entered twice
       what did we sell this month? what do we owe suppliers?
       run the expenses by category report for this month and save it as CSV on the desktop
+      make a PDF of last month's income & expense summary on the desktop
       close today, counted cash is 4250
       make a backup to E:\
 

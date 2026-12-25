@@ -5,10 +5,23 @@
     <ProjectReference Include="..\BizAccounts.Domain\BizAccounts.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Pinned: 6.2.4 is the last MIT release. 6.5+ is AGPL-3.0 with a runtime licence check; do not upgrade. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <!-- PDFsharp brings Pkcs 8.0.1 (security advisories); use the patched one. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.*" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Inter for PDF reports (SIL Open Font License; licence file ships with the app) -->
+    <EmbeddedResource Include="..\BizAccounts.App\Assets\Fonts\Inter-Regular.ttf" LogicalName="Fonts.Inter-Regular.ttf" Link="Fonts\Inter-Regular.ttf" />
+    <EmbeddedResource Include="..\BizAccounts.App\Assets\Fonts\Inter-SemiBold.ttf" LogicalName="Fonts.Inter-SemiBold.ttf" Link="Fonts\Inter-SemiBold.ttf" />
+  </ItemGroup>
 
 </Project>

@@ -52,9 +52,7 @@ public partial class DashboardViewModel(DashboardService dashboard, QueryService
     [RelayCommand]
     private void ShowSavings()
     {
-        reports.From = From;
-        reports.To = To;
-        reports.Kind = reports.Kinds.First(k => k.Value == ReportKind.SavingsStatement);
+        reports.Show(ReportKind.SavingsStatement, From, To);
     }
 
     public override bool CanReload => true;

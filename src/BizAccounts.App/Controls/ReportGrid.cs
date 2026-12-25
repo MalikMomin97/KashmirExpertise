@@ -26,6 +26,19 @@ public class ReportGrid : DataGrid
         Ui.SetEmptyText(this, "No figures for this selection");
         CanUserSortColumns = false; // running balances only make sense in posted order
         SetResourceReference(StyleProperty, typeof(DataGrid));
+        Loaded += (_, _) => TintRows();
+    }
+
+    /// <summary>Totals and highlighted rows get a tinted background (kept when hovered or selected by the base style).</summary>
+    private void TintRows()
+    {
+        if (RowStyle != null) return;
+        var row = new Style(typeof(DataGridRow), TryFindResource(typeof(DataGridRow)) as Style);
+        row.Triggers.Add(new DataTrigger { Binding = new Binding("IsTotal"), Value = true,
+            Setters = { new Setter(BackgroundProperty, new DynamicResourceExtension("Subtle")) } });
+        row.Triggers.Add(new DataTrigger { Binding = new Binding("IsHighlight"), Value = true,
+            Setters = { new Setter(BackgroundProperty, new DynamicResourceExtension("AccentSoft")) } });
+        RowStyle = row;
     }
 
     private static readonly NegativeTextConverter Negative = new();
@@ -54,14 +67,16 @@ public class ReportGrid : DataGrid
                 });
             if (t.NumericColumns.Contains(i)) style.Setters.Add(new Setter(TextBlock.HorizontalAlignmentProperty, HorizontalAlignment.Right));
             style.Triggers.Add(new DataTrigger { Binding = new Binding("IsTotal"), Value = true, Setters = { new Setter(TextBlock.FontWeightProperty, FontWeights.SemiBold) } });
+            style.Triggers.Add(new DataTrigger { Binding = new Binding("IsHighlight"), Value = true, Setters = { new Setter(TextBlock.FontWeightProperty, FontWeights.SemiBold) } });
             col.ElementStyle = style;
             if (t.NumericColumns.Contains(i)) col.HeaderStyle = (Style)Application.Current.FindResource("RightHeader");
             Columns.Add(col);
         }
-        var rows = t.Rows.Select(r => new ReportRow(r, false)).ToList();
-        if (t.Totals != null) rows.Add(new ReportRow(t.Totals, true));
+        var rows = t.Rows.Select((r, i) => new ReportRow(r, false, t.HighlightRows.Contains(i))).ToList();
+        if (t.Totals != null) rows.Add(new ReportRow(t.Totals, true, false));
         ItemsSource = rows;
     }
 }
 
-public record ReportRow(string[] Cells, bool IsTotal);
+/// <param name="IsHighlight">Opening balance or sub-total: bold on a tinted row.</param>
+public record ReportRow(string[] Cells, bool IsTotal, bool IsHighlight);

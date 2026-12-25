@@ -200,7 +200,8 @@ public sealed class ReadTools(Books b)
     [McpServerTool(Name = "run_report", Title = "Run a report", ReadOnly = true), Description(
         "Run one of the app's reports as a table: DailySales, ExpenseDetail, ExpenseByCategory, DailyMoneyOut, AccountLedger (needs account), " +
         "Drawings, CreditorOutstanding, SupplierStatement (needs supplier), ContraRegister, CashReconciliation, IncomeExpenseSummary, " +
-        "SavingsSummary, SpecialRegister, CustomerBalances. Optionally save it as a CSV file.")]
+        "SavingsSummary, SavingsStatement, SpecialRegister, CustomerBalances. Returns its key figures (summary) and rows. " +
+        "Optionally save it as a PDF (letterhead, key figures, table, page numbers) and/or a CSV file.")]
     public string RunReport(
         [Description("Report name, e.g. DailySales or 'Income & Expense Summary'")] string report,
         [Description("From date. Default: first day of this month")] string? from = null,
@@ -208,6 +209,7 @@ public sealed class ReadTools(Books b)
         [Description("Account name, for AccountLedger")] string? account = null,
         [Description("Supplier name, for SupplierStatement")] string? supplier = null,
         [Description("Use accounting periods (ExpenseByCategory, IncomeExpenseSummary)")] bool by_accounting_period = false,
+        [Description("Full path of a .pdf file to save the report to (optional), e.g. C:\\Users\\me\\Desktop\\sales.pdf")] string? save_pdf_to = null,
         [Description("Full path of a .csv file to save the report to (optional)")] string? save_csv_to = null,
         [Description("Most rows to return in the answer (default 200)")] int max_rows = 200) => Books.Run(() =>
     {
@@ -221,18 +223,26 @@ public sealed class ReadTools(Books b)
             SupplierId = ReportService.NeedsSupplier(kind) ? Books.Pick(b.Master.GetSuppliers(), s => s.Name, supplier, "supplier").Id : null
         };
         var table = b.Reports.Run(req);
-        string? saved = null;
+        string? saved = null, savedPdf = null;
         if (!string.IsNullOrWhiteSpace(save_csv_to))
         {
             saved = Path.GetFullPath(save_csv_to.Trim());
             Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
             File.WriteAllText(saved, table.ToCsv(), new System.Text.UTF8Encoding(true));
         }
+        if (!string.IsNullOrWhiteSpace(save_pdf_to))
+        {
+            savedPdf = Path.GetFullPath(save_pdf_to.Trim());
+            if (!savedPdf.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) savedPdf += ".pdf";
+            ReportPdf.Save(table, savedPdf);
+        }
         return new
         {
-            title = table.Title, subtitle = table.Subtitle, columns = table.Columns,
+            title = table.Title, group = table.Group, description = table.Description, subtitle = table.Subtitle,
+            summary = table.Summary.Select(f => new { f.Label, f.Value, f.Note }),
+            columns = table.Columns,
             row_count = table.Rows.Count, rows = table.Rows.Take(Math.Clamp(max_rows, 1, 5000)), totals = table.Totals,
-            notes = table.Notes.Count > 0 ? table.Notes : null, saved_csv = saved
+            notes = table.Notes.Count > 0 ? table.Notes : null, saved_pdf = savedPdf, saved_csv = saved
         };
     });
 
