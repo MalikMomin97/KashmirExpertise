@@ -1,0 +1,35 @@
+<UserControl x:Class="BizAccounts.App.Views.PaymentEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext: PaymentEditorVM -->
+    <StackPanel>
+        <TextBlock Style="{StaticResource Label}" Text="Payment method *"/>
+        <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" DisplayMemberPath="Name"
+                  Visibility="{Binding IsSplit, Converter={StaticResource InvBoolVis}}" AutomationProperties.Name="Payment method"/>
+        <TextBlock Style="{StaticResource Hint}" Text="{Binding Hint}"
+                   Visibility="{Binding IsSplit, Converter={StaticResource InvBoolVis}}"/>
+        <CheckBox Content="Split across several methods" IsChecked="{Binding IsSplit}"/>
+        <ItemsControl ItemsSource="{Binding Rows}" Visibility="{Binding IsSplit, Converter={StaticResource BoolVis}}" Margin="0,6,0,0">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding DataContext.Methods, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                  SelectedItem="{Binding Method}" DisplayMemberPath="Name" Margin="0,0,6,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right"
+                                 AutomationProperties.Name="Split amount"/>
+                        <Button Grid.Column="2" Content="✕" MinWidth="0" Padding="8,2" Margin="6,0,0,0" ToolTip="Remove row"
+                                Command="{Binding DataContext.RemoveRowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}"/>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="+ Add split row" HorizontalAlignment="Left" Command="{Binding AddRowCommand}"
+                Visibility="{Binding IsSplit, Converter={StaticResource BoolVis}}"/>
+    </StackPanel>
+</UserControl>

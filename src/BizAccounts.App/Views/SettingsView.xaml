@@ -1,0 +1,272 @@
+<UserControl x:Class="BizAccounts.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:BizAccounts.Domain;assembly=BizAccounts.Domain">
+    <DockPanel Margin="24,18,24,20">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Style="{StaticResource Status}"/>
+        <TabControl>
+            <!-- FR-001 / FR-002 -->
+            <TabItem Header="Business _profile">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16" Width="420" HorizontalAlignment="Left">
+                        <TextBlock Style="{StaticResource Label}" Text="Business name *" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding BusinessName}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Address"/>
+                        <TextBox Text="{Binding Address}" AcceptsReturn="True" Height="54" TextWrapping="Wrap"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Phone"/>
+                        <TextBox Text="{Binding Phone}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Email"/>
+                        <TextBox Text="{Binding Email}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Style="{StaticResource Label}" Text="Currency code"/><TextBox Text="{Binding CurrencyCode}"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Currency symbol"/><TextBox Text="{Binding CurrencySymbol}"/></StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Style="{StaticResource Label}" Text="Financial year start"/><DatePicker SelectedDate="{Binding FyStart}"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Financial year end"/><DatePicker SelectedDate="{Binding FyEnd}"/></StackPanel>
+                        </Grid>
+                        <Button Content="Save profile" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,16,0,0" Command="{Binding SaveProfileCommand}"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,16,0,0">
+                            <Run Text="Database file: "/><Run Text="{Binding DbPath, Mode=OneWay}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- FR-003 / FR-005 -->
+            <TabItem Header="_Accounts">
+                <Grid Margin="16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" Margin="0,0,16,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Account" Binding="{Binding Name}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type, Converter={StaticResource Human}}"/>
+                            <DataGridTextColumn Header="Current balance" Binding="{Binding Balance, Converter={StaticResource Money}}" ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" MinWidth="112"/>
+                            <DataGridCheckBoxColumn ElementStyle="{StaticResource GridCheck}" Header="Active" Binding="{Binding IsActive}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Account details"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Name *"/>
+                            <TextBox Text="{Binding AccName}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Type *"/>
+                            <ComboBox ItemsSource="{Binding AccountTypes}" SelectedItem="{Binding AccType}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Opening balance"/>
+                            <TextBox Style="{StaticResource AmountBox}" Text="{Binding AccOpening}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Opening date *"/>
+                            <DatePicker SelectedDate="{Binding AccOpeningDate}"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Opening balances are not counted as sales or expenses."/>
+                            <CheckBox Content="Active" IsChecked="{Binding AccActive}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button Content="Save account" Style="{StaticResource Primary}" Command="{Binding SaveAccountCommand}"/>
+                                <Button Content="New" Command="{Binding NewAccountCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border></ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- FR-110..FR-113 -->
+            <TabItem Header="Payment _methods">
+                <Grid Margin="16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod}" Margin="0,0,16,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Method" Binding="{Binding Name}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Money account affected" Binding="{Binding MoneyAccount.Name, TargetNullValue=(credit — unpaid)}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Order" Binding="{Binding SortOrder}"/>
+                            <DataGridCheckBoxColumn ElementStyle="{StaticResource GridCheck}" Header="Active" Binding="{Binding IsActive}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Payment method"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="What the user picks (Cash, Google Pay…) mapped to the real account it moves money in."/>
+                            <TextBlock Style="{StaticResource Label}" Text="Name *"/>
+                            <TextBox Text="{Binding PmName}"/>
+                            <CheckBox Content="Credit (unpaid — no money moves)" IsChecked="{Binding PmIsCredit}"/>
+                            <StackPanel Visibility="{Binding PmIsCredit, Converter={StaticResource InvBoolVis}}">
+                                <TextBlock Style="{StaticResource Label}" Text="Money account *"/>
+                                <ComboBox ItemsSource="{Binding ActiveAccounts}" SelectedItem="{Binding PmAccount}" DisplayMemberPath="Name"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="Display order"/>
+                            <TextBox Text="{Binding PmSort}"/>
+                            <CheckBox Content="Active" IsChecked="{Binding PmActive}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button Content="Save method" Style="{StaticResource Primary}" Command="{Binding SaveMethodCommand}"/>
+                                <Button Content="New" Command="{Binding NewMethodCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border></ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- FR-004 / FR-021 / FR-120 -->
+            <TabItem Header="_Categories">
+                <Grid Margin="16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Margin="0,0,16,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Category" Binding="{Binding Name}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Used for" Binding="{Binding Kind, Converter={StaticResource Human}}"/>
+                            <DataGridTextColumn Header="Treatment" Binding="{Binding Treatment, Converter={StaticResource Human}}"/>
+                            <DataGridCheckBoxColumn ElementStyle="{StaticResource GridCheck}" Header="Active" Binding="{Binding IsActive}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Category"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Name *"/>
+                            <TextBox Text="{Binding CatName}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Used for *"/>
+                            <ComboBox ItemsSource="{Binding CategoryKinds}" SelectedItem="{Binding CatKind}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="Accounting treatment"/>
+                            <ComboBox ItemsSource="{Binding Treatments}" SelectedItem="{Binding CatTreatment}"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="For Expenditure categories: BusinessExpense counts in the operating result; AssetPurchase, LiabilityPayment, Transfer and Other are shown separately."/>
+                            <CheckBox Content="Active" IsChecked="{Binding CatActive}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button Content="Save category" Style="{StaticResource Primary}" Command="{Binding SaveCategoryCommand}"/>
+                                <Button Content="New" Command="{Binding NewCategoryCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border></ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="_Rules">
+                <StackPanel Margin="16" Width="460" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource Label}" Text="If a payment would make an account negative" Margin="0,0,0,3"/>
+                    <ComboBox ItemsSource="{Binding NegativePolicies}" SelectedItem="{Binding NegativePolicy}"/>
+                    <TextBlock Style="{StaticResource Label}" Text="If a supplier payment is more than the amount owed"/>
+                    <ComboBox ItemsSource="{Binding OverpaymentPolicies}" SelectedItem="{Binding OverpayPolicy}"/>
+                    <TextBlock Style="{StaticResource Label}" Text="Warn when an entry is backdated by more than (days)"/>
+                    <TextBox Text="{Binding BackdateDays}" Width="80" HorizontalAlignment="Left"/>
+                    <Button Content="Save rules" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,16,0,0" Command="{Binding SavePoliciesCommand}"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- NFR-011..NFR-014 -->
+            <TabItem Header="_Backup &amp; restore">
+                <Grid Margin="16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="440"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,16,0">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="Back up now"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Backup now" Style="{StaticResource Primary}" Command="{Binding BackupNowCommand}"/>
+                                    <Button Content="Backup to folder / USB…" Command="{Binding BackupToFolderCommand}"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Every backup is verified after it is written. Keep at least one backup on a separate drive."/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="Automatic backup"/>
+                                <CheckBox Content="Back up every morning at 6:00 (keeps the last 30 days)" IsChecked="{Binding DailyBackup}" Margin="0"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,10" Text="{Binding DailyBackupStatus}"/>
+                                <CheckBox Content="Back up automatically when the app closes" IsChecked="{Binding AutoBackup}" Margin="0"/>
+                                <TextBlock Style="{StaticResource Label}" Text="Automatic backups to keep"/>
+                                <TextBox Text="{Binding Retention}" Width="80" HorizontalAlignment="Left"/>
+                                <TextBlock Style="{StaticResource Label}" Text="Also copy to (optional, e.g. USB drive)"/>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Browse…" Margin="6,0,0,0" Command="{Binding ChooseExternalCommand}"/>
+                                    <TextBox Text="{Binding ExternalFolder}"/>
+                                </DockPanel>
+                                <Button Content="Save backup settings" Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                        Command="{Binding SavePoliciesCommand}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="Restore"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
+                                           Text="Restoring replaces all current data. A safety backup of the current data is made first."/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Restore from file…" Style="{StaticResource Danger}" Command="{Binding RestoreCommand}"/>
+                                    <Button Content="Open backup folder" Command="{Binding OpenBackupFolderCommand}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0" BorderBrush="{DynamicResource BadBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="Delete all data" Foreground="{DynamicResource Bad}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                                           Text="Erases every entry, supplier, account, category and setting, and starts the app empty. You are warned and asked to type DELETE first. A safety backup is made, and existing backups are kept."/>
+                                <Button Content="Delete all data…" Style="{StaticResource DangerSolid}" HorizontalAlignment="Left"
+                                        Command="{Binding DeleteAllDataCommand}" AutomationProperties.Name="Delete all data"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    </ScrollViewer>
+                    <DockPanel Grid.Column="1">
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,6">
+                            <Run Text="Backups in "/><Run Text="{Binding BackupFolder, Mode=OneWay}"/>
+                        </TextBlock>
+                        <DataGrid ItemsSource="{Binding Backups}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Created" Binding="{Binding CreatedAt, Converter={StaticResource DateOnly}}"/>
+                                <DataGridTextColumn Header="File" Binding="{Binding Path}" Width="*" MinWidth="120"/>
+                                <DataGridTextColumn Header="Size" Binding="{Binding SizeBytes, Converter={StaticResource FileSize}}" SortMemberPath="SizeBytes" ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" MinWidth="80"/>
+                                <DataGridTemplateColumn>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Restore…" MinWidth="0" Padding="8,2"
+                                                    Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Abou_t">
+                <StackPanel Margin="16" MaxWidth="560" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource H1}" Text="{x:Static d:AppInfo.Name}"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" FontSize="13">
+                        <Run Text="Owner: "/><Run Text="{x:Static d:AppInfo.Owner}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                    <Separator Margin="0,18"/>
+                    <TextBlock Style="{StaticResource H2}" Text="Keyboard" Margin="0"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Press F1 anywhere to see all shortcuts. Ctrl+K searches, Ctrl+N starts a sale, Ctrl+B hides the menu names."/>
+                    <Separator Margin="0,18"/>
+                    <TextBlock Style="{StaticResource H2}" Text="Works offline" Margin="0"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Your books stay on this computer. No account, no internet needed."/>
+                    <Separator Margin="0,18"/>
+                    <TextBlock Style="{StaticResource H2}" Text="Credits" Margin="0"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Text is set in Inter by Rasmus Andersson and the Inter Project Authors, used under the SIL Open Font License 1.1. The licence is included in the app."/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- FR-084 -->
+            <TabItem Header="A_udit log">
+                <DockPanel Margin="16">
+                    <WrapPanel ItemHeight="42" DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <DatePicker VerticalAlignment="Center" SelectedDate="{Binding AuditFrom}"/>
+                        <TextBlock Text="to" VerticalAlignment="Center" Margin="6,0"/>
+                        <DatePicker VerticalAlignment="Center" SelectedDate="{Binding AuditTo}" Margin="0,0,8,0"/>
+                        <Button VerticalAlignment="Center" Content="Show" Command="{Binding LoadAuditCommand}"/>
+                    </WrapPanel>
+                    <DataGrid ItemsSource="{Binding AuditLog}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="When" Binding="{Binding ChangedAt, Converter={StaticResource DateOnly}}"/>
+                            <DataGridTextColumn Header="Record / action" Binding="{Binding Action}"/>
+                            <DataGridTextColumn Header="User" Binding="{Binding User}"/>
+                            <DataGridTextColumn Header="Before" Binding="{Binding OldValue}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="After" Binding="{Binding NewValue}" Width="*" MinWidth="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

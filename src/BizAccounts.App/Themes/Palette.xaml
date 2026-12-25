@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The one colour palette: Warm Beige & Terracotta, light only.
+         Every colour in the app comes from here and is used through DynamicResource.
+         Brand: Warm Beige #FAF6F0 · White #FFFFFF · Soft Beige #EDE1D3 · Terracotta #C47755 · Deep Brown #573D32.
+         A few text tones are a step deeper than their fills so small text keeps WCAG AA contrast (4.5:1). -->
+
+    <!-- Brand accent -->
+    <SolidColorBrush x:Key="Accent" Color="#C47755"/>          <!-- Terracotta: primary buttons, focus, indicators -->
+    <SolidColorBrush x:Key="AccentHover" Color="#AA6245"/>     <!-- Terracotta hover -->
+    <SolidColorBrush x:Key="AccentText" Color="#9A5639"/>      <!-- terracotta for small text and links (5.7:1 on white) -->
+    <SolidColorBrush x:Key="AccentSoft" Color="#F5E5DC"/>      <!-- Light Terracotta: selected rows, chips, badges -->
+    <SolidColorBrush x:Key="NavActive" Color="#F0DFD2"/>       <!-- Active background: selected menu item -->
+    <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="PageBg" Color="#FAF6F0"/>          <!-- Warm Beige -->
+    <SolidColorBrush x:Key="SidebarBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CardBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="InputBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PopupBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SecondaryBg" Color="#EDE1D3"/>     <!-- Soft Beige: secondary buttons -->
+    <SolidColorBrush x:Key="SecondaryHover" Color="#E5D5C3"/>
+    <SolidColorBrush x:Key="Subtle" Color="#FAF6F0"/>          <!-- table headers, quiet panels -->
+    <SolidColorBrush x:Key="TabTrack" Color="#F3E8DE"/>
+    <SolidColorBrush x:Key="TabThumb" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Hover" Color="#F3E8DE"/>           <!-- Hover background -->
+
+    <!-- Lines -->
+    <SolidColorBrush x:Key="Border" Color="#E8DDD1"/>
+    <SolidColorBrush x:Key="GridLine" Color="#F1E9E0"/>
+    <SolidColorBrush x:Key="InputBorder" Color="#D9CABB"/>
+    <SolidColorBrush x:Key="InputHover" Color="#C2AE9C"/>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="Text" Color="#573D32"/>            <!-- Deep Brown -->
+    <SolidColorBrush x:Key="Muted" Color="#7E695D"/>           <!-- secondary text (#8B766A deepened for 4.5:1 on beige) -->
+    <SolidColorBrush x:Key="NavFg" Color="#6F5A4E"/>
+
+    <!-- Status: fills use the brand status colours; text uses a deeper tone of the same hue -->
+    <SolidColorBrush x:Key="Good" Color="#2F7357"/>
+    <SolidColorBrush x:Key="GoodSoft" Color="#E5F0EA"/>
+    <SolidColorBrush x:Key="Bad" Color="#A8423B"/>
+    <SolidColorBrush x:Key="BadSoft" Color="#F8E6E4"/>
+    <SolidColorBrush x:Key="BadBorder" Color="#EBC3BE"/>
+    <SolidColorBrush x:Key="BadFill" Color="#C6534B"/>
+    <SolidColorBrush x:Key="Warn" Color="#875C1C"/>
+    <SolidColorBrush x:Key="WarnSoft" Color="#FBF0DD"/>
+    <SolidColorBrush x:Key="Info" Color="#46697C"/>
+    <SolidColorBrush x:Key="InfoSoft" Color="#E7EFF3"/>
+
+    <!-- Overlays and small parts -->
+    <SolidColorBrush x:Key="HoverOverlay" Color="#0D573D32"/>
+    <SolidColorBrush x:Key="PressOverlay" Color="#1C573D32"/>
+    <SolidColorBrush x:Key="Thumb" Color="#DCCFC1"/>
+    <SolidColorBrush x:Key="ThumbHover" Color="#C2AE9C"/>
+    <SolidColorBrush x:Key="ThumbDrag" Color="#9C8676"/>
+    <SolidColorBrush x:Key="TooltipBg" Color="#573D32"/>
+    <SolidColorBrush x:Key="TooltipFg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TooltipMuted" Color="#E6D5C8"/>
+    <SolidColorBrush x:Key="HeroMuted" Color="#F7E9E0"/>
+    <!-- Dashboard headline card: deeper terracotta so white text stays readable -->
+    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#A85F41" Offset="0"/>
+        <GradientStop Color="#86492F" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Charts: categorical, fixed order, led by terracotta. Checked for colour-blind separation and 3:1 against white. -->
+    <SolidColorBrush x:Key="Series1" Color="#C47755"/>
+    <SolidColorBrush x:Key="Series2" Color="#2E7DAF"/>
+    <SolidColorBrush x:Key="Series3" Color="#7B9A2B"/>
+    <SolidColorBrush x:Key="Series4" Color="#A0569D"/>
+    <SolidColorBrush x:Key="Series5" Color="#B88A1E"/>
+    <SolidColorBrush x:Key="SeriesOther" Color="#B3A69B"/>
+</ResourceDictionary>

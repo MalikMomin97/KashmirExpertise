@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+.vs/
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+
+# Built app and share zip: attached to GitHub Releases, not stored in git
+dist/*.exe
+dist/*.zip
+publish/

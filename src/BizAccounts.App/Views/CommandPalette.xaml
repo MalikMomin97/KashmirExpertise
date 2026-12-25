@@ -1,0 +1,64 @@
+<Window x:Class="BizAccounts.App.Views.CommandPalette"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Search" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False" ResizeMode="NoResize"
+        Width="640" Height="500" WindowStartupLocation="Manual" UseLayoutRounding="True"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource Text}">
+    <Grid Margin="20">
+        <!-- Shadow on its own layer, so it does not blur the text -->
+        <Border CornerRadius="14" Background="{DynamicResource PopupBg}">
+            <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.35"/></Border.Effect>
+        </Border>
+        <Border CornerRadius="14" Background="{DynamicResource PopupBg}" BorderBrush="{DynamicResource Border}" BorderThickness="1">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="18,14">
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
+                        <Grid>
+                            <TextBlock x:Name="Hint" Text="Search pages, actions, transaction numbers, names or amounts" Foreground="{DynamicResource Muted}"
+                                       FontSize="15" VerticalAlignment="Center" Margin="3,0,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBox x:Name="Box" Style="{StaticResource BareTextBox}" FontSize="15" Foreground="{DynamicResource Text}"
+                                     TextChanged="Box_TextChanged" AutomationProperties.Name="Search everything"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+                <TextBlock DockPanel.Dock="Bottom" Margin="18,10" Foreground="{DynamicResource Muted}" FontSize="12" Text="↑ ↓ to choose   ·   Enter to open   ·   Esc to close"/>
+                <Grid>
+                    <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="6" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Results">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                                <EventSetter Event="PreviewMouseLeftButtonUp" Handler="Item_Click"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="bd" CornerRadius="8" Padding="12,8" Background="Transparent">
+                                                <DockPanel>
+                                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" Foreground="{DynamicResource Muted}" Width="30"/>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Right}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Text}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoft}"/></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                    <TextBlock x:Name="None" Text="Nothing found. Try a number, a name or an exact amount." Foreground="{DynamicResource Muted}"
+                               HorizontalAlignment="Center" Margin="0,48,0,0" Visibility="Collapsed"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

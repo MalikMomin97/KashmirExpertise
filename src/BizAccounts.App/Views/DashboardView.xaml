@@ -1,0 +1,266 @@
+<UserControl x:Class="BizAccounts.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:BizAccounts.App.ViewModels"
+             xmlns:c="clr-namespace:BizAccounts.App.Controls">
+    <UserControl.Resources>
+        <!-- Long amounts shrink to fit instead of being cut off -->
+        <Style x:Key="Fit" TargetType="Viewbox">
+            <Setter Property="StretchDirection" Value="DownOnly"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <DataTemplate DataType="{x:Type vm:Kpi}">
+            <Border x:Name="card" Style="{StaticResource Card}" Padding="18,15" ToolTip="{Binding Tip}">
+                <StackPanel>
+                    <TextBlock x:Name="label" Text="{Binding Label}" Foreground="{DynamicResource Muted}" FontWeight="Medium"/>
+                    <Viewbox Style="{StaticResource Fit}" Margin="0,5,0,4">
+                        <TextBlock x:Name="value" Text="{Binding Value}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
+                    </Viewbox>
+                    <TextBlock x:Name="note" Text="{Binding Note}" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Tone}" Value="Good"><Setter TargetName="note" Property="Foreground" Value="{DynamicResource Good}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Bad"><Setter TargetName="note" Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsHero}" Value="True">
+                    <Setter TargetName="card" Property="Background" Value="{DynamicResource HeroBrush}"/>
+                    <Setter TargetName="card" Property="BorderBrush" Value="Transparent"/>
+                    <Setter TargetName="label" Property="Foreground" Value="{DynamicResource HeroMuted}"/>
+                    <Setter TargetName="value" Property="Foreground" Value="White"/>
+                    <Setter TargetName="note" Property="Foreground" Value="{DynamicResource HeroMuted}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:Tile}">
+            <StackPanel Margin="0,0,16,16">
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}"/>
+                <Viewbox Style="{StaticResource Fit}" Margin="0,3,0,0">
+                    <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
+                </Viewbox>
+                <TextBlock Text="{Binding Note}" Style="{StaticResource Hint}" Margin="0,2,0,0" Visibility="{Binding Note, Converter={StaticResource NullVis}}"/>
+            </StackPanel>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="ThreeColumns"><UniformGrid Columns="3"/></ItemsPanelTemplate>
+        <!-- "Nothing here" line under a list named in Tag -->
+        <Style x:Key="EmptyLine" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag.HasItems, RelativeSource={RelativeSource Self}}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <!-- Cards carry a 16px right and bottom margin, so the page margin is smaller on those sides -->
+        <StackPanel Margin="24,18,8,8">
+            <!-- Filters (FR-090): one row that applies to everything below -->
+            <WrapPanel Margin="0,0,0,14">
+                <Border Style="{StaticResource SegmentTrack}" Margin="0,0,14,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" Content="Today" IsChecked="{Binding Range, Mode=TwoWay, Converter={StaticResource EnumEq}, ConverterParameter=Today}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="This month" IsChecked="{Binding Range, Mode=TwoWay, Converter={StaticResource EnumEq}, ConverterParameter=Month}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="Quarter" IsChecked="{Binding Range, Mode=TwoWay, Converter={StaticResource EnumEq}, ConverterParameter=Quarter}" ToolTip="This quarter of your financial year"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="Year" IsChecked="{Binding Range, Mode=TwoWay, Converter={StaticResource EnumEq}, ConverterParameter=Year}" ToolTip="Financial year to date. Change the dates in Settings."/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <DatePicker SelectedDate="{Binding From}" AutomationProperties.Name="From date"/>
+                    <TextBlock Text="to" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Muted}"/>
+                    <DatePicker SelectedDate="{Binding To}" AutomationProperties.Name="To date"/>
+                </StackPanel>
+            </WrapPanel>
+
+            <ItemsControl ItemsSource="{Binding Kpis}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" Loaded="Kpis_Loaded"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*" MinWidth="300"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+                <!-- Sales and expenses (FR-094) -->
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleChip}" Content="Table" IsChecked="{Binding ShowTable}" ToolTip="Show the same figures as a table" Margin="14,0,0,0"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Rectangle Width="10" Height="10" RadiusX="3" RadiusY="3" Fill="{DynamicResource Series1}" Margin="0,0,6,0"/>
+                                <TextBlock Text="Net sales" Margin="0,0,14,0" Foreground="{DynamicResource Muted}"/>
+                                <Rectangle Width="10" Height="10" RadiusX="3" RadiusY="3" Fill="{DynamicResource Series2}" Margin="0,0,6,0"/>
+                                <TextBlock Text="Operating expenses" Foreground="{DynamicResource Muted}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="Sales and expenses" Margin="0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding TrendCaption}" FontSize="12" Foreground="{DynamicResource Muted}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid MinHeight="230">
+                            <c:TrendChart Points="{Binding Trend}" NameA="Net sales" NameB="Operating expenses" UseLakhs="{Binding UseLakhs}"
+                                          AutomationProperties.Name="{Binding TrendSummary}" Visibility="{Binding ShowTable, Converter={StaticResource InvBoolVis}}"/>
+                            <DataGrid ItemsSource="{Binding Trend}" Height="230" VerticalAlignment="Top" Visibility="{Binding ShowTable, Converter={StaticResource BoolVis}}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Period" Binding="{Binding Title}" Width="*"/>
+                                    <DataGridTextColumn Header="Net sales" Binding="{Binding AText}" SortMemberPath="A" ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" MinWidth="112"/>
+                                    <DataGridTextColumn Header="Operating expenses" Binding="{Binding BText}" SortMemberPath="B" ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" MinWidth="130"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Where the money goes -->
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Text="Expense breakdown" Margin="0,0,0,8"/>
+                        <c:DonutChart Slices="{Binding Expenses}" CenterText="{Binding ExpenseTotal}" CenterLabel="Total" Height="150" AutomationProperties.Name="Operating expenses by category. The list below has the same figures."/>
+                        <ItemsControl x:Name="Slices" ItemsSource="{Binding Expenses}" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,3">
+                                        <Rectangle Width="10" Height="10" RadiusX="3" RadiusY="3" c:Ui.Swatch="{Binding ColorKey}" Margin="0,1,8,0"/>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Share}" Width="38" TextAlignment="Right" Foreground="{DynamicResource Muted}"/>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding AmountText}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource EmptyLine}" Tag="{Binding ElementName=Slices}" Text="No operating expenses in these dates." TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total funds -->
+                <Border Grid.Row="1" Style="{StaticResource Card}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <TextBlock Style="{StaticResource H2}" Text="Cash flow: total funds" Margin="0"/>
+                            <TextBlock Text="Cash, bank and savings at the end of each period" FontSize="12" Foreground="{DynamicResource Muted}"/>
+                        </StackPanel>
+                        <c:TrendChart Points="{Binding Funds}" IsArea="True" NameA="Total funds" UseLakhs="{Binding UseLakhs}" MinHeight="190" AutomationProperties.Name="{Binding FundsSummary}"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- Balances by account (FR-092) -->
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="Open" AutomationProperties.Name="Open Cash and Bank" Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="B"/>
+                            <TextBlock Style="{StaticResource H2}" Text="Account balances" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Balances}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,1,0,0" Padding="0,9">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Balance, Converter={StaticResource Money}}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Type, Converter={StaticResource Human}}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Background="{DynamicResource Subtle}" CornerRadius="8" Padding="12,9" Margin="0,8,0,0">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="Statement" VerticalAlignment="Center"
+                                        AutomationProperties.Name="Savings statement" ToolTip="What was saved and what was spent from savings"
+                                        Click="SavingsStatement_Click"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SavingsNow}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding SavingsActivity}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Latest entries in the range -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Padding="20,16,20,14">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="View all" Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="T"/>
+                            <TextBlock Style="{StaticResource H2}" Text="Recent transactions" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl x:Name="RecentList" ItemsSource="{Binding Recent}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,1,0,0">
+                                        <Button Style="{StaticResource Ghost}" Padding="0" Foreground="{DynamicResource Text}" AutomationProperties.Name="{Binding TxnNo}" ToolTip="Open details"
+                                                Command="{Binding DataContext.OpenTxnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="6,8" Margin="-6,0">
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding AmountText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                                            <StackPanel>
+                                                                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding TypeLabel, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding Party, Mode=OneWay}" FontWeight="Normal"/><Run Text="{Binding Supplier, Mode=OneWay}" FontWeight="Normal"/></TextBlock>
+                                                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" FontWeight="Normal" TextTrimming="CharacterEllipsis"><Run Text="{Binding Date, Converter={StaticResource DateOnly}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding TxnNo, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Category, Mode=OneWay}"/></TextBlock>
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger></ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource EmptyLine}" Tag="{Binding ElementName=RecentList}" Text="No entries in these dates. Press New, or Ctrl+N, to record a sale." Margin="0,6,0,6"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Creditors (FR-093) -->
+                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}" Padding="20,16,20,14">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="Open" AutomationProperties.Name="Open Creditors" Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="C"/>
+                            <TextBlock Style="{StaticResource H2}" Text="Suppliers you owe most" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl x:Name="Creditors" ItemsSource="{Binding TopCreditors}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource GridLine}" BorderThickness="0,1,0,0" Padding="0,9">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Outstanding, Converter={StaticResource Money}}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource EmptyLine}" Tag="{Binding ElementName=Creditors}" Text="You don't owe any supplier right now." Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <UniformGrid Rows="1">
+                <Border Style="{StaticResource Card}" Padding="20,18,4,2">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Text="Sales &amp; money in" Margin="0,0,0,14"/>
+                        <ItemsControl ItemsSource="{Binding SalesTiles}" ItemsPanel="{StaticResource ThreeColumns}" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="20,18,4,2">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Text="Money out" Margin="0,0,0,14"/>
+                        <ItemsControl ItemsSource="{Binding OutTiles}" ItemsPanel="{StaticResource ThreeColumns}" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}" Padding="20,14">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding WorkbookProfit.Value}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <StackPanel>
+                        <TextBlock Text="{Binding WorkbookProfit.Label}" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0"><Run Text="{Binding WorkbookProfit.Note, Mode=OneWay}"/><Run Text=". For comparison with the old spreadsheet; not accounting profit."/></TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

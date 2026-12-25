@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\BizAccounts.Services\BizAccounts.Services.csproj" />
+    <ProjectReference Include="..\BizAccounts.Data\BizAccounts.Data.csproj" />
+    <ProjectReference Include="..\BizAccounts.Domain\BizAccounts.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.*" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Product>KashmirExpertise</Product>
+    <AssemblyTitle>KashmirExpertise</AssemblyTitle>
+    <Description>KashmirExpertise: offline business accounts</Description>
+    <Company>Faizan</Company>
+    <Authors>Faizan</Authors>
+    <Copyright>© 2026 Faizan</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\Fonts\Inter-OFL.txt" />
+  </ItemGroup>
+
+</Project>

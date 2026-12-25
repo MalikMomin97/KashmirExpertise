@@ -1,0 +1,40 @@
+<Application x:Class="BizAccounts.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:BizAccounts.App.Infrastructure"
+             xmlns:d="clr-namespace:BizAccounts.Domain;assembly=BizAccounts.Domain"
+             xmlns:vm="clr-namespace:BizAccounts.App.ViewModels"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Colours first, so the styles in Modern.xaml can use them -->
+                <ResourceDictionary Source="Themes/Palette.xaml"/>
+                <ResourceDictionary Source="Themes/Modern.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <c:BoolToVisibilityConverter x:Key="BoolVis"/>
+            <c:BoolToVisibilityConverter x:Key="InvBoolVis" Invert="True"/>
+            <c:NullToVisibilityConverter x:Key="NullVis"/>
+            <c:MoneyConverter x:Key="Money"/>
+            <c:DateOnlyConverter x:Key="DateOnly"/>
+            <c:TxnTypeLabelConverter x:Key="TypeLabel"/>
+            <c:EnumEqualsConverter x:Key="EnumEq"/>
+            <c:InverseBoolConverter x:Key="Not"/>
+            <c:HumanizeConverter x:Key="Human"/>
+            <c:QuantityConverter x:Key="Qty"/>
+            <c:FileSizeConverter x:Key="FileSize"/>
+            <!-- Show enum values as words, e.g. CreditPurchase -> "Credit purchase" -->
+            <DataTemplate DataType="{x:Type vm:CreditorTxnKind}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:MoneyOutKind}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:SpecialKind}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:DrawingType}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:AccountType}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:CategoryKind}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:Treatment}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:NegativeBalancePolicy}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:OverpaymentPolicy}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+            <DataTemplate DataType="{x:Type d:TxnStatus}"><TextBlock Text="{Binding Converter={StaticResource Human}}"/></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

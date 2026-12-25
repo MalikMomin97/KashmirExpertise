@@ -1,0 +1,99 @@
+KashmirExpertise + OpenCode: setup guide
+=========================================
+
+With this setup you can keep your accounts by typing in plain words in OpenCode,
+for example "add 200 in sales today, paid cash". OpenCode passes it to
+KashmirExpertise, which checks it like the app's Save button and saves it in your books.
+
+FILES IN THIS ZIP
+  KashmirExpertise.exe               The accounting app
+  KashmirExpertise.Mcp.exe           Lets OpenCode work with your books (runs by itself in the background)
+  Connect-OpenCode.cmd               Double-click once to connect OpenCode
+  OpenCode Setup Guide.txt           This guide
+  KashmirExpertise-User-Manual.pdf   How to use the app itself
+
+Keep all these files together in one folder.
+
+
+STEP 1. UNPACK
+  - Right-click the zip > Properties > tick "Unblock" > OK.
+  - Extract everything into a new folder, for example  C:\KashmirExpertise
+
+STEP 2. OPEN THE APP ONCE
+  - Double-click KashmirExpertise.exe
+    If Windows says "Windows protected your PC": click "More info" > "Run anyway".
+  - Go to Settings and enter your business name and the opening balances of your cash and bank.
+  - You can keep the app open or close it.
+
+STEP 3. INSTALL OPENCODE (skip if you already have it)
+  - Install Node.js (the LTS version) from  https://nodejs.org
+  - Open Command Prompt (press Windows key, type cmd, Enter) and run:
+        npm install -g opencode-ai
+  - Connect OpenCode to an AI provider (you need your own account or API key):
+        opencode auth login
+
+STEP 4. CONNECT OPENCODE TO KASHMIREXPERTISE
+  - Double-click  Connect-OpenCode.cmd  (in the same folder as the app).
+  - It adds KashmirExpertise to OpenCode's settings. Settings you already have are kept,
+    and a backup copy of them is saved first.
+  - At the end you should see:   kashmir  connected
+  - If you ever move the folder, double-click Connect-OpenCode.cmd again.
+
+STEP 5. CHOOSE A WORKING MODEL
+  - In Command Prompt type   opencode   then type   /models   and pick a model from your provider.
+
+STEP 6. USE IT
+  - In Command Prompt type   opencode   and write what you want, for example:
+
+      add 200 in sales today, paid cash
+      sold 1500 to Rahul, 500 by UPI, rest on credit
+      Rahul paid 800 cash
+      expense 150 for transport, UPI
+      took 2000 cash for home                      (owner's drawing, not an expense)
+      put 1000 into savings
+      paid 400 for repairs from savings            (comes out of savings, not cash)
+      how much is in savings and what did I spend from it?
+      deposited 5000 cash in the bank, slip 44
+      Ali Traders bill 5000 on credit, invoice A-77, due in 15 days
+      paid Ali Traders 2000 by bank
+      change SAL-000035 to 250 and make it UPI
+      void EXP-000017, it was entered twice
+      what did we sell this month? what do we owe suppliers?
+      run the expenses by category report for this month and save it as CSV on the desktop
+      close today, counted cash is 4250
+      make a backup to E:\
+
+  - If you don't say how something was paid, OpenCode asks you.
+  - If the app would warn (possible duplicate, balance going below zero, old date),
+    OpenCode tells you and saves only if you say yes.
+  - If the app is open, new entries appear on the Dashboard, Transactions and Reports pages
+    within about 2 seconds.
+
+
+IF SOMETHING GOES WRONG
+  "kashmir failed" (in step 4, or in  opencode mcp list)
+      The files are blocked or were moved apart. Redo step 1, then double-click Connect-OpenCode.cmd again.
+
+  "the books cannot be opened safely"
+      Open KashmirExpertise.exe once; it repairs or restores the books.
+
+  OpenCode gives an error even for "hi"
+      The model or provider is not set up. Redo "opencode auth login" and pick a model with /models.
+      This is not a KashmirExpertise problem.
+
+  "Close the KashmirExpertise app first"
+      Restoring a backup and deleting all data only work while the app is closed.
+
+  Connect-OpenCode.cmd says your settings "could not be read" or are in opencode.jsonc
+      Nothing was changed. Open that settings file in Notepad and paste the line it shows
+      inside the outer { }.
+
+
+GOOD TO KNOW
+  - Your books stay on this PC, in  %LOCALAPPDATA%\KashmirExpertise
+    They are backed up every morning at 6:00 and when the app closes (Settings > Backup & restore).
+  - What you type in OpenCode, and the amounts and names in its answers, are sent to the
+    AI provider you chose in OpenCode.
+  - Entries made through OpenCode are marked "(AI agent)" in their history (Settings > Audit log).
+  - Restore and "Delete all data" are only done when you clearly ask for them. Delete all data
+    also needs you to type DELETE, and it keeps a safety backup.

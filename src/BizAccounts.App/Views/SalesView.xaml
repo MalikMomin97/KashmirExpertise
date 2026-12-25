@@ -1,0 +1,169 @@
+<UserControl x:Class="BizAccounts.App.Views.SalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:BizAccounts.App.Views"
+             xmlns:c="clr-namespace:BizAccounts.App.Controls">
+    <Grid Margin="24,18,24,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="420"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="1" SelectedIndex="{Binding Tab}" Margin="0,0,16,0">
+            <!-- New sale -->
+            <TabItem Header="New _Sale" DataContext="{Binding Sale}">
+                <HeaderedContentControl Style="{StaticResource FormShell}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="Date *"/>
+                        <DatePicker SelectedDate="{Binding Date}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Customer (required for credit)"/>
+                        <ComboBox IsEditable="True" ItemsSource="{Binding Customers}" Text="{Binding Customer, UpdateSourceTrigger=PropertyChanged}"/>
+                        <CheckBox Content="Enter line items (qty × rate − discount)" IsChecked="{Binding UseItems}"/>
+                        <StackPanel Visibility="{Binding UseItems, Converter={StaticResource BoolVis}}" Margin="0,6,0,0">
+                            <Grid Margin="0,0,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="56"/><ColumnDefinition Width="86"/>
+                                    <ColumnDefinition Width="70"/><ColumnDefinition Width="32"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Item" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Grid.Column="1" Text="Qty" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Grid.Column="2" Text="Rate" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Grid.Column="3" Text="Disc." Foreground="{DynamicResource Muted}"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/><ColumnDefinition Width="56"/><ColumnDefinition Width="86"/>
+                                                <ColumnDefinition Width="70"/><ColumnDefinition Width="32"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,3,0"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" Margin="0,0,3,0"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Rate, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right" Margin="0,0,3,0"/>
+                                            <TextBox Grid.Column="3" Text="{Binding Discount, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Right"/>
+                                            <Button Grid.Column="4" Content="✕" MinWidth="0" Padding="4,0" Margin="3,0,0,0" ToolTip="Remove item"
+                                                    Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel>
+                                <Button Content="+ Add item" Command="{Binding AddItemCommand}"/>
+                                <TextBlock Text="{Binding ItemsTotalText}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="Total amount *"/>
+                        <TextBox Style="{StaticResource AmountBox}" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" c:Ui.Error="{Binding AmountError}"
+                                 IsReadOnly="{Binding UseItems}" AutomationProperties.Name="Sale amount"/>
+                        <v:PaymentEditor DataContext="{Binding Payment}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Reference / bill no."/>
+                        <TextBox Text="{Binding Reference}" c:Ui.Placeholder="Optional"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Description"/>
+                        <TextBox Text="{Binding Description}" c:Ui.Placeholder="Optional note"/>
+                    </StackPanel>
+                    <HeaderedContentControl.Header>
+                        <StackPanel>
+                            <ContentControl Style="{StaticResource EditBanner}"/>
+                            <StackPanel Orientation="Horizontal">
+                            <Button Content="_Save" Style="{StaticResource Primary}" IsDefault="True" Command="{Binding SaveCommand}"/>
+                            <Button Content="Save &amp; _New" Command="{Binding SaveNewCommand}" Visibility="{Binding IsEditing, Converter={StaticResource InvBoolVis}}" ToolTip="Save and keep the date and payment method"/>
+                            <Button Content="Clear" Command="{Binding ClearCommand}"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Status}" Margin="0,9,0,0" Text="{Binding Status}" Visibility="{Binding Status, Converter={StaticResource NullVis}}"/>
+                        </StackPanel>
+                    </HeaderedContentControl.Header>
+                </HeaderedContentControl>
+            </TabItem>
+
+            <!-- Sales return -->
+            <TabItem Header="Sales _Return" DataContext="{Binding Return}">
+                <HeaderedContentControl Style="{StaticResource FormShell}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="Date *"/>
+                        <DatePicker SelectedDate="{Binding Date}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Original sale no. (e.g. SAL-000012) — optional"/>
+                        <TextBox Text="{Binding OriginalNo, UpdateSourceTrigger=LostFocus}" c:Ui.Placeholder="SAL-000012"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding OriginalInfo}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Customer"/>
+                        <TextBox Text="{Binding Customer}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Return amount *"/>
+                        <TextBox Style="{StaticResource AmountBox}" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" c:Ui.Error="{Binding AmountError}"/>
+                        <v:PaymentEditor DataContext="{Binding Payment}"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Choose Cash/Bank for a refund, or Credit to reduce what the customer owes."/>
+                        <TextBlock Style="{StaticResource Label}" Text="Reason / description"/>
+                        <TextBox Text="{Binding Description}" c:Ui.Placeholder="Optional note"/>
+                    </StackPanel>
+                    <HeaderedContentControl.Header>
+                        <StackPanel>
+                            <ContentControl Style="{StaticResource EditBanner}"/>
+                            <StackPanel Orientation="Horizontal">
+                            <Button Content="_Save return" Style="{StaticResource Primary}" Command="{Binding SaveCommand}"/>
+                            <Button Content="Clear" Command="{Binding ClearCommand}"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Status}" Margin="0,9,0,0" Text="{Binding Status}" Visibility="{Binding Status, Converter={StaticResource NullVis}}"/>
+                        </StackPanel>
+                    </HeaderedContentControl.Header>
+                </HeaderedContentControl>
+            </TabItem>
+
+            <!-- Customer receipt -->
+            <TabItem Header="Customer Re_ceipt" DataContext="{Binding Receipt}">
+                <HeaderedContentControl Style="{StaticResource FormShell}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="Date *"/>
+                        <DatePicker SelectedDate="{Binding Date}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Customer *"/>
+                        <ComboBox IsEditable="True" ItemsSource="{Binding Balances}" DisplayMemberPath="Party"
+                                  Text="{Binding Customer, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Amount received *"/>
+                        <TextBox Style="{StaticResource AmountBox}" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" c:Ui.Error="{Binding AmountError}"/>
+                        <v:PaymentEditor DataContext="{Binding Payment}"/>
+                        <TextBlock Style="{StaticResource Label}" Text="Reference"/>
+                        <TextBox Text="{Binding Reference}" c:Ui.Placeholder="Optional"/>
+                        <TextBlock Style="{StaticResource H2}" Text="Customers who owe you" Margin="0,16,0,6"/>
+                        <DataGrid ItemsSource="{Binding Balances}" MaxHeight="220" c:Ui.EmptyText="Nobody owes you right now">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Customer" Binding="{Binding Party}" Width="*" MinWidth="120"/>
+                                <DataGridTextColumn Header="Balance" Binding="{Binding Balance, Converter={StaticResource Money}}" ElementStyle="{StaticResource RightCell}" HeaderStyle="{StaticResource RightHeader}" MinWidth="112"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                    <HeaderedContentControl.Header>
+                        <StackPanel>
+                            <ContentControl Style="{StaticResource EditBanner}"/>
+                            <StackPanel Orientation="Horizontal">
+                            <Button Content="_Save receipt" Style="{StaticResource Primary}" Command="{Binding SaveCommand}"/>
+                            <Button Content="Clear" Command="{Binding ClearCommand}"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Status}" Margin="0,9,0,0" Text="{Binding Status}" Visibility="{Binding Status, Converter={StaticResource NullVis}}"/>
+                        </StackPanel>
+                    </HeaderedContentControl.Header>
+                </HeaderedContentControl>
+            </TabItem>
+        </TabControl>
+
+        <!-- Day list and totals (FR-013) -->
+        <DockPanel Grid.Row="1" Grid.Column="1">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Sales on" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                <DatePicker SelectedDate="{Binding ListDate}"/>
+            </StackPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,10" Padding="12">
+                <WrapPanel>
+                    <StackPanel Margin="0,2,26,2"><TextBlock Text="Cash" Foreground="{DynamicResource Muted}"/><TextBlock FontWeight="SemiBold" FontSize="15" Text="{Binding DayTotals.CashSales, Converter={StaticResource Money}}"/></StackPanel>
+                    <StackPanel Margin="0,2,26,2"><TextBlock Text="Bank / UPI" Foreground="{DynamicResource Muted}"/><TextBlock FontWeight="SemiBold" FontSize="15" Text="{Binding DayTotals.BankSales, Converter={StaticResource Money}}"/></StackPanel>
+                    <StackPanel Margin="0,2,26,2"><TextBlock Text="Credit" Foreground="{DynamicResource Muted}"/><TextBlock FontWeight="SemiBold" FontSize="15" Text="{Binding DayTotals.CreditSales, Converter={StaticResource Money}}"/></StackPanel>
+                    <StackPanel Margin="0,2,26,2"><TextBlock Text="Returns" Foreground="{DynamicResource Muted}"/><TextBlock FontWeight="SemiBold" FontSize="15" Text="{Binding DayTotals.SalesReturns, Converter={StaticResource Money}}"/></StackPanel>
+                    <StackPanel Margin="0,2,26,2"><TextBlock Text="Net sales" Foreground="{DynamicResource Muted}"/><TextBlock FontWeight="Bold" FontSize="15" Text="{Binding DayTotals.NetSales, Converter={StaticResource Money}}"/></StackPanel>
+                </WrapPanel>
+            </Border>
+            <c:TxnGrid ItemsSource="{Binding Recent}" RefreshCommand="{Binding RefreshCommand}"/>
+        </DockPanel>
+    </Grid>
+</UserControl>
