@@ -34,7 +34,7 @@ Money.Symbol = new MasterDataService(db, new SystemClock()).GetProfile().Currenc
 builder.Services
     .AddMcpServer(o =>
     {
-        o.ServerInfo = new() { Name = "kashmirexpertise", Title = AppInfo.Name, Version = "1.5.0" };
+        o.ServerInfo = new() { Name = "kashmirexpertise", Title = AppInfo.Name, Version = typeof(Books).Assembly.GetName().Version?.ToString(3) ?? "" };
         o.ServerInstructions = Books.Instructions;
     })
     .WithStdioServerTransport()
